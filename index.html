@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>测一测你的社会化程度</title>
+<style>
+  :root{
+    --ink:#173B2D;
+    --mid:#2F6B52;
+    --brand:#2F9B78;
+    --mint:#BFE3CE;
+    --mint-light:#DFF3E8;
+    --bg:#FFFFFF;
+    --line:#E3F0E9;
+    --muted:#7A9186;
+    --soft:#F4FAF6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;}
+  body{min-height:100vh;overflow-x:hidden;}
+  #app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;}
+  .screen{display:none;flex-direction:column;min-height:100vh;animation:fadeIn .3s ease;}
+  .screen.active{display:flex;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  button{font-family:inherit;cursor:pointer;border:none;outline:none;}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:48px;padding:0 32px;border-radius:999px;font-size:16px;font-weight:700;background:var(--brand);color:#fff;box-shadow:0 8px 20px rgba(47,107,82,.22);transition:transform .12s ease,opacity .12s ease;}
+  .btn:active{transform:scale(.97);}
+  .btn-ghost{background:#fff;color:var(--mid);border:1px solid var(--mint);box-shadow:none;font-weight:600;}
+
+  /* 封面 */
+  .cover-inner{padding:30px 24px 28px;display:flex;flex-direction:column;align-items:center;text-align:center;}
+  .main-title{font-size:clamp(25px,7.5vw,31px);font-weight:900;line-height:1.2;letter-spacing:.5px;color:var(--ink);margin-bottom:20px;white-space:nowrap;}
+  .cover-cta{margin-bottom:18px;}
+  .subtitle{display:flex;align-items:center;gap:12px;color:var(--mid);font-size:14px;font-weight:600;margin-bottom:20px;}
+  .subtitle .ln{width:24px;height:1px;background:var(--mint);flex:0 0 auto;}
+  .hero{width:100%;max-width:360px;height:auto;margin-bottom:20px;display:block;}
+  .intro{font-size:15px;line-height:1.7;color:var(--mid);margin-bottom:24px;text-align:left;}
+  .dim-tags{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:26px;}
+  .dim-tag{display:inline-flex;align-items:center;gap:5px;padding:8px 15px;border-radius:999px;background:var(--soft);border:1px solid var(--mint);color:var(--mid);font-size:14px;font-weight:600;}
+  .meta{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;margin-bottom:20px;}
+  .meta .dot{width:4px;height:4px;border-radius:50%;background:var(--mint);}
+  .disclaimer{font-size:11px;color:#A9BCB3;line-height:1.6;max-width:320px;}
+
+  /* 答题 */
+  .quiz{flex:1;display:flex;flex-direction:column;}
+  .quiz-top{position:sticky;top:0;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);z-index:10;padding:14px 20px 10px;border-bottom:1px solid var(--line);}
+  .quiz-top-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+  .quiz-count{font-size:13px;font-weight:700;color:var(--brand);}
+  .quiz-dim{font-size:13px;font-weight:600;color:var(--mid);background:var(--mint-light);padding:4px 12px;border-radius:999px;}
+  .bar-track{height:6px;background:var(--mint-light);border-radius:999px;overflow:hidden;}
+  .bar-fill{height:100%;background:linear-gradient(90deg,var(--brand),var(--mid));border-radius:999px;transition:width .3s ease;}
+  .quiz-body{flex:1;padding:26px 24px 30px;display:flex;flex-direction:column;}
+  .q-badge{display:inline-block;align-self:flex-start;font-size:12px;font-weight:700;color:var(--brand);background:var(--mint-light);padding:4px 11px;border-radius:999px;margin-bottom:14px;}
+  .q-text{font-size:19px;line-height:1.6;font-weight:700;color:var(--ink);margin-bottom:26px;}
+  .opts{display:flex;flex-direction:column;gap:12px;flex:1;}
+  .opt{display:flex;align-items:center;gap:12px;padding:15px 16px;border-radius:16px;background:#fff;border:1px solid var(--mint);font-size:15.5px;line-height:1.5;color:var(--ink);text-align:left;transition:all .15s ease;width:100%;}
+  .opt:active{transform:scale(.985);}
+  .opt .key{width:26px;height:26px;border-radius:50%;background:var(--soft);border:1px solid var(--mint);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--mid);flex:0 0 auto;}
+  .opt.selected{background:var(--mint-light);border-color:var(--brand);box-shadow:0 6px 16px rgba(47,107,82,.16);}
+  .opt.selected .key{background:var(--brand);border-color:var(--brand);color:#fff;}
+  .opt.locked{pointer-events:none;}
+  .opt:not(.selected).locked{opacity:.55;}
+  .quiz-nav{display:flex;justify-content:space-between;align-items:center;padding:14px 24px 22px;}
+  .prev-btn{font-size:14px;font-weight:600;color:var(--muted);background:none;padding:8px 4px;}
+  .prev-btn:active{color:var(--mid);}
+
+  /* 结果 */
+  .result{padding:0 24px 30px;}
+  .result-head{text-align:center;padding:30px 0 8px;}
+  .result-head .label{font-size:13px;color:var(--muted);letter-spacing:2px;margin-bottom:8px;}
+  .score-big{font-size:64px;font-weight:900;color:var(--ink);line-height:1;}
+  .score-big small{font-size:20px;font-weight:700;color:var(--muted);}
+  .level-name{font-size:20px;font-weight:800;color:var(--brand);margin:8px 0 18px;}
+  .level-bar{position:relative;height:34px;display:flex;border-radius:12px;overflow:hidden;background:var(--mint-light);margin-bottom:26px;}
+  .level-seg{flex:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;}
+  .seg1{background:#A9D4BE;}
+  .seg2{background:#5FAE8F;}
+  .seg3{background:var(--mid);}
+  .level-marker{position:absolute;top:-4px;width:3px;height:42px;background:var(--ink);border-radius:2px;transform:translateX(-50%);transition:left .6s ease;}
+
+  .card{background:#fff;border:1px solid var(--mint);border-radius:18px;padding:18px 16px;margin-bottom:14px;}
+  .card h3{font-size:15px;font-weight:800;color:var(--ink);margin-bottom:12px;display:flex;align-items:center;gap:7px;}
+  .card h3 .ico{font-size:16px;}
+  .portrait-desc{font-size:15px;line-height:1.7;color:var(--mid);margin-bottom:12px;}
+  .shareline{background:var(--mint-light);border-radius:12px;padding:10px 14px;font-size:13.5px;line-height:1.6;color:var(--mid);}
+  .shareline b{color:var(--brand);font-size:12px;display:block;margin-bottom:3px;}
+
+  .radar-wrap{width:100%;}
+  .radar-wrap svg{width:100%;height:auto;display:block;}
+
+  .dbar{margin-bottom:14px;}
+  .dbar:last-child{margin-bottom:0;}
+  .dbar-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+  .dbar-name{font-size:14px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:6px;}
+  .dbar-val{font-size:14px;font-weight:800;color:var(--brand);}
+  .dbar-val small{font-size:11px;font-weight:600;color:var(--muted);margin-left:5px;}
+  .dbar-track{height:9px;background:var(--mint-light);border-radius:999px;overflow:hidden;}
+  .dbar-fill{height:100%;border-radius:999px;transition:width .7s ease;}
+
+  .judge-text{font-size:15px;line-height:1.7;color:var(--mid);}
+
+  .days{counter-reset:day;}
+  .day{display:flex;gap:12px;margin-bottom:12px;}
+  .day:last-child{margin-bottom:0;}
+  .day .num{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+  .day p{font-size:14.5px;line-height:1.6;color:var(--mid);}
+
+  .makeup-card{background:var(--soft);border:1px solid var(--mint);border-radius:14px;padding:13px 14px;margin-bottom:11px;}
+  .makeup-card:last-child{margin-bottom:0;}
+  .makeup-head{display:flex;align-items:center;gap:7px;margin-bottom:7px;}
+  .makeup-rank{width:20px;height:20px;border-radius:50%;background:var(--brand);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+  .makeup-name{font-size:14px;font-weight:800;color:var(--ink);}
+  .makeup-row{font-size:13.5px;line-height:1.65;color:var(--mid);margin-bottom:3px;}
+  .makeup-row b{color:var(--ink);}
+
+  .breakdown{margin-bottom:16px;padding-bottom:16px;border-bottom:1px dashed var(--mint);}
+  .breakdown:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+  .bd-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+  .bd-name{font-size:15px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:6px;}
+  .bd-score{font-size:14px;font-weight:800;color:var(--brand);}
+  .bd-score small{font-size:11px;font-weight:600;color:var(--muted);margin-left:4px;}
+  .bd-text{font-size:14px;line-height:1.7;color:var(--mid);}
+  .bd-share{margin-top:8px;font-size:13px;line-height:1.6;color:var(--brand);background:var(--mint-light);border-radius:10px;padding:8px 12px;}
+  .bd-share b{display:block;font-size:11px;color:var(--mid);margin-bottom:2px;}
+
+  .result .btn{width:100%;margin-top:18px;height:50px;}
+  .footer-note{text-align:center;font-size:11px;color:#A9BCB3;margin-top:16px;line-height:1.6;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- 封面 -->
+  <section class="screen active" id="cover">
+    <div class="cover-inner">
+      <h1 class="main-title">测一测你的社会化程度</h1>
+      <div class="cover-cta"><button class="btn" id="startBtn">点击测试 →</button></div>
+      <div class="subtitle"><span class="ln"></span><span>看清你在关系里的真实模样</span><span class="ln"></span></div>
+
+      <svg class="hero" viewBox="0 0 400 250" aria-hidden="true">
+        <g fill="#DFF3E8">
+          <ellipse cx="200" cy="118" rx="156" ry="70"/>
+          <ellipse cx="118" cy="96" rx="70" ry="40"/>
+          <ellipse cx="282" cy="96" rx="70" ry="40"/>
+        </g>
+        <ellipse cx="200" cy="238" rx="150" ry="12" fill="#BFE3CE"/>
+        <g>
+          <rect x="86" y="176" width="72" height="52" rx="26" fill="#2F9B78"/>
+          <circle cx="122" cy="150" r="27" fill="#F7D8C0"/>
+          <path d="M96 146 Q100 122 122 118 Q144 122 148 146 Q136 132 122 132 Q108 132 96 146 Z" fill="#173B2D"/>
+          <circle cx="114" cy="152" r="2.6" fill="#173B2D"/>
+          <circle cx="130" cy="152" r="2.6" fill="#173B2D"/>
+          <path d="M116 160 Q122 165 128 160" stroke="#173B2D" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </g>
+        <g>
+          <rect x="168" y="168" width="64" height="60" rx="28" fill="#2F6B52"/>
+          <circle cx="200" cy="140" r="30" fill="#F7D8C0"/>
+          <path d="M172 134 Q176 106 200 102 Q224 106 228 134 Q214 120 200 120 Q186 120 172 134 Z" fill="#2F9B78"/>
+          <circle cx="190" cy="143" r="3" fill="#173B2D"/>
+          <circle cx="210" cy="143" r="3" fill="#173B2D"/>
+          <path d="M192 152 Q200 158 208 152" stroke="#173B2D" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        </g>
+        <g>
+          <rect x="242" y="176" width="72" height="52" rx="26" fill="#2F9B78"/>
+          <circle cx="278" cy="150" r="27" fill="#F7D8C0"/>
+          <path d="M252 146 Q256 122 278 118 Q300 122 304 146 Q292 132 278 132 Q264 132 252 146 Z" fill="#173B2D"/>
+          <circle cx="270" cy="152" r="2.6" fill="#173B2D"/>
+          <circle cx="286" cy="152" r="2.6" fill="#173B2D"/>
+          <path d="M272 160 Q278 165 284 160" stroke="#173B2D" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </g>
+        <g fill="#2F9B78">
+          <circle cx="186" cy="96" r="4"/>
+          <circle cx="200" cy="88" r="4"/>
+          <circle cx="214" cy="96" r="4"/>
+        </g>
+      </svg>
+
+      <p class="intro">这套题不讲大道理，只从你每天都会遇到的工作与相处场景出发，看看你读懂别人、守住自己、处理利益、稳住情绪的真实水平。</p>
+
+      <div class="dim-tags">
+        <span class="dim-tag">👀 人情洞察</span>
+        <span class="dim-tag">🛡️ 边界防御</span>
+        <span class="dim-tag">⚖️ 利益博弈</span>
+        <span class="dim-tag">🌿 情绪控制</span>
+      </div>
+
+      <div class="meta"><span>40 道题</span><span class="dot"></span><span>4 个维度</span><span class="dot"></span><span>约 3 分钟</span></div>
+      <p class="disclaimer">本测评仅供自我了解与娱乐，结果不构成任何专业评估或建议。</p>
+    </div>
+  </section>
+
+  <!-- 答题 -->
+  <section class="screen" id="quiz">
+    <div class="quiz-top">
+      <div class="quiz-top-row">
+        <span class="quiz-count" id="quizCount">1 / 40</span>
+        <span class="quiz-dim" id="quizDim">人情洞察</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="barFill" style="width:0%"></div></div>
+    </div>
+    <div class="quiz-body">
+      <span class="q-badge" id="qBadge">场景题</span>
+      <h2 class="q-text" id="qText"></h2>
+      <div class="opts" id="opts"></div>
+    </div>
+    <div class="quiz-nav">
+      <button class="prev-btn" id="prevBtn" style="visibility:hidden">‹ 上一题</button>
+      <span style="width:1px"></span>
+    </div>
+  </section>
+
+  <!-- 结果 -->
+  <section class="screen" id="result">
+    <div class="result">
+      <div class="result-head">
+        <div class="label">你的社会化程度</div>
+        <div class="score-big" id="totalScore">82<small> 分</small></div>
+        <div class="level-name" id="levelName">局势掌控者</div>
+        <div class="level-bar" id="levelBar">
+          <div class="level-seg seg1">社交隐形人</div>
+          <div class="level-seg seg2">温和跟随者</div>
+          <div class="level-seg seg3">局势掌控者</div>
+          <div class="level-marker" id="levelMarker" style="left:82%"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span class="ico">🧭</span>核心画像</h3>
+        <p class="portrait-desc" id="portraitDesc"></p>
+        <div class="shareline" id="portraitShare"></div>
+      </div>
+
+      <div class="card">
+        <h3><span class="ico">📡</span>四维雷达图</h3>
+        <div class="radar-wrap" id="radarWrap"></div>
+      </div>
+
+      <div class="card">
+        <h3><span class="ico">📊</span>各维度得分</h3>
+        <div id="dimBars"></div>
+      </div>
+
+      <div class="card">
+        <h3><span class="ico">🔍</span>核心判断</h3>
+        <p class="judge-text" id="judgeText"></p>
+      </div>
+
+      <div class="card">
+        <h3><span class="ico">📅</span>7 天练习</h3>
+        <div class="days" id="days"></div>
+      </div>
+
+      <div class="card">
+        <h3><span class="ico">📚</span>三张补课卡</h3>
+        <div id="makeups"></div>
+      </div>
+
+      <div class="card">
+        <h3><span class="ico">🧩</span>维度拆解</h3>
+        <div id="breakdown"></div>
+      </div>
+
+      <button class="btn btn-ghost" id="restartBtn">重新测试</button>
+      <p class="footer-note">结果仅代表你在这些具体场景中的倾向<br>每个人的相处方式都值得被尊重</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  const STORE_KEY = 'social_selfcheck_v1';
+  const SCENARIO_SCORES = [1, 2, 3.5, 5];
+  const LIKERT_LABELS = ['非常不符','比较不符','不确定','比较符合','非常符合'];
+
+  const DIMS = [
+    { name:'人情洞察', color:'#2F9B78', icon:'👀' },
+    { name:'边界防御', color:'#2F6B52', icon:'🛡️' },
+    { name:'利益博弈', color:'#173B2D', icon:'⚖️' },
+    { name:'情绪控制', color:'#5FAE8F', icon:'🌿' }
+  ];
+
+  const LEVELS = [
+    { name:'社交隐形人', desc:'你在人群里习惯往后站，很多话在脑子里转了几圈也没说出口。你不是没想法，只是缺少一点被看见的机会和勇气。', share:'我正学着把「我」放到台前，慢慢来，也来得及。' },
+    { name:'温和跟随者', desc:'你大多数场合都能接得住，相处起来让人觉得舒服。你在意关系也懂得配合，只是关键时刻还差一点主动和锋利。', share:'我可以温和，也有自己的节奏，正在一点点长出边界。' },
+    { name:'局势掌控者', desc:'你在各种关系里都挺稳，看得清人也守得住自己。你既能读懂空气，也敢在关键处表达，是那种让人愿意跟着你走的人。', share:'我不是天生会来事，只是把每一场相处都过成了本事。' }
+  ];
+
+  const DIM_COPY = {
+    '人情洞察': {
+      low:{ j:'你更习惯听字面意思，对情绪和潜台词的感知偏弱，偶尔会错过别人没明说的想法。这不是缺点，只是需要多练一层观察。', s:'我开始练习读懂表情和语气，把「看见」变成一种温柔。' },
+      mid:{ j:'你能看出明显的情绪变化，但对藏在客套里的潜台词，有时会慢半拍。多留意细节，你的直觉会越来越准。', s:'我在学习听懂「话外音」，先看见别人，再回应。' },
+      high:{ j:'你对人的情绪和潜台词很敏锐，常常别人还没开口，你心里已经有数。这份读空气的能力，让你在团队里像个天然的缓冲器。', s:'我听得懂没说出口的那半句，也接得住背后的情绪。' },
+      makeup:{ weak:'容易只听字面、错过潜台词', tip:'每天挑一个人，从表情和语气猜 TA 的真实心情，再找机会验证一次。' }
+    },
+    '边界防御': {
+      low:{ j:'你容易为了维持关系而委屈自己，把别人的需求放在自己前面。可一味退让未必换来真心，反而容易让人习惯性越界。', s:'我开始学着把「不」说得坚定，温柔但不再让步。' },
+      mid:{ j:'你有时能拒绝，但面对熟悉的人或软磨硬泡，还是会心软让步。把边界说得更清楚，关系反而会更轻松。', s:'我在练习守住底线，拒绝之后，心里反而更踏实。' },
+      high:{ j:'你守得住自己的底线，拒绝得干脆又不伤人。别人会清楚你的边界，相处起来反而更尊重你。', s:'我的边界很清晰，该拒绝时，我从不含糊。' },
+      makeup:{ weak:'习惯性答应、不敢拒绝', tip:'从「这个忙我不太方便」开始，一周内练三次温和但明确的拒绝。' }
+    },
+    '利益博弈': {
+      low:{ j:'你习惯回避利益话题，宁可自己吃亏也不想起冲突。可吃亏久了别人未必领情，反而容易让人觉得你无所谓。', s:'我开始把「该我的」说出口，不吃亏，也不伤人。' },
+      mid:{ j:'你明白利益要谈，但真到台面上，有时会因抹不开面子而让步。多练习把诉求讲清楚，你会越来越有底气。', s:'我在学着把丑话说在前头，把好处谈得明白。' },
+      high:{ j:'你在利益面前清醒又敢争取，既不吃亏也不伤人。你懂得把丑话说在前头，反而少了很多事后扯皮。', s:'我谈利益不脸红，该争取的，一样都不落下。' },
+      makeup:{ weak:'抹不开面子、默默吃亏', tip:'下次谈事前，先在一张纸上写下你的底线和诉求，再开口。' }
+    },
+    '情绪控制': {
+      low:{ j:'你的情绪来得快，容易被外界带着走。不是要压抑感受，而是学会在反应之前，先给自己按一下暂停。', s:'我在练习生气之前先数五个数，把冲动换成回应。' },
+      mid:{ j:'你多数时候能稳住情绪，但在被激怒或压力大时，还是容易上头。给自己多留几秒缓冲，会好很多。', s:'我在学着先稳住再开口，情绪不再替我说话。' },
+      high:{ j:'你情绪稳定，关键时刻能先稳住再处理。这种稳，让身边的人不自觉地愿意信任你、依赖你。', s:'我很稳，越是大场面，我越能沉住气。' },
+      makeup:{ weak:'情绪上头快、容易被带着走', tip:'每次生气先深呼吸十秒，再决定怎么回应，别让情绪替你说话。' }
+    }
+  };
+
+  const DAYS = [
+    '观察身边三个人今天的表情和语气，在心里猜一猜他们的真实情绪。',
+    '对一件你不想答应的小事，练习说一次温和但明确的「不」。',
+    '主动在讨论里说出一次自己的想法，哪怕只是补充一句。',
+    '遇到让你上火的事，先数五个数再开口回应。',
+    '找到一件涉及你利益的小事，把它清楚地提出来。',
+    '留意一次别人对你的暗示或潜台词，并试着回应。',
+    '复盘这一周，记下你做得好的三个瞬间，奖励一下自己。'
+  ];
+
+  // dim 索引: 0 人情洞察, 1 边界防御, 2 利益博弈, 3 情绪控制
+  const QUESTIONS = [
+    // 1-16 量表
+    { d:0, t:'s', q:'同事嘴上说“没事”，但语调和表情明显不对，我能很快察觉出来。' },
+    { d:1, t:'s', q:'别人让我做超出我职责范围的事，我能平静地说“这个我做不了”。' },
+    { d:2, t:'s', q:'分配任务或资源时，我会主动为自己争取应得的那一份。' },
+    { d:3, t:'s', q:'被人当众质疑或顶撞时，我能先稳住自己，不立刻发火。' },
+    { d:0, t:'s', q:'开会时有人频繁看手机或身体后倾，我大概能判断他对当前话题不太感兴趣。' },
+    { d:1, t:'s', q:'面对反复借钱不还或总让我“顺手帮忙”的人，我会明确拒绝。' },
+    { d:2, t:'s', q:'涉及利益分配，我不会因为“不好意思”就默默吃亏。' },
+    { d:3, t:'s', q:'遇到突发状况，我能先把情绪放一放，先处理事情。' },
+    { d:0, t:'s', q:'我能从对方“下次一定”“改天再聊”这类话里，听出这只是客套。' },
+    { d:1, t:'s', q:'当对方越过我的个人边界（比如打探隐私、随意动我的东西），我能及时叫停。' },
+    { d:2, t:'s', q:'谈判或提要求前，我会先想清楚自己的底线和对方可能的反应。' },
+    { d:3, t:'s', q:'别人冲我发火时，我通常不会跟着一起情绪上头。' },
+    { d:0, t:'s', q:'别人情绪低落时，即使没说出口，我也能从细节里感觉到。' },
+    { d:1, t:'s', q:'我不需要为拒绝别人找一堆借口，一个清晰的理由就够了。' },
+    { d:2, t:'s', q:'当有人用“大家都这样”“吃亏是福”来劝我让步时，我能保持清醒。' },
+    { d:3, t:'s', q:'被误解时，我能克制住马上反驳的冲动，先听对方说完。' },
+    // 17-20 情景（依次四维）
+    { d:0, t:'c', q:'同事小王最近上班总是晚到、任务拖延，但嘴上一直说“我没事、都挺好”。你会：', o:['他都说没事了，那就按他说的办，不多想。','隐约觉得不对，但不知道怎么开口，先观察。','找机会私下聊两句，问问他最近是不是遇到什么难处。','结合他最近的异常，主动分担一点，并侧面了解他是否需要帮助。'] },
+    { d:1, t:'c', q:'同事总是把自己的杂活推给你，还习惯性说“就这一次、很快的”。这次又来了。你会：', o:['心里不情愿，但还是接过来做了。','找理由推掉，比如“我手上也忙不过来”。','直接说明这不是我的工作范围，这次帮不了。','平静拒绝，并顺便说清以后类似的事提前沟通，别临时塞。'] },
+    { d:2, t:'c', q:'团队合作完成一个项目，但功劳汇报时，同事只提了自己，几乎没提你的贡献。你会：', o:['算了，多一事不如少一事，反正活干了。','心里不舒服，但不知道怎么说，先忍着。','找机会在合适的场合，把属于自己的那部分贡献讲清楚。','私下先和对方核对，再在汇报中客观补上自己的贡献，避免误会。'] },
+    { d:3, t:'c', q:'辛苦做的方案被领导当场否定，还说了几句重话。你会：', o:['当场脸色很难看，甚至忍不住顶回去。','虽然没顶嘴，但后面一整天都闷着，提不起劲。','先压下情绪听完，事后找机会了解具体哪里需要改。','先接受批评，冷静复盘问题，再带着改进方案去沟通。'] },
+    // 21-36 量表
+    { d:0, t:'s', q:'我能分辨出团队里谁和谁关系更近，谁和谁之间有点微妙。' },
+    { d:1, t:'s', q:'休息时间收到非紧急的工作消息，我不会立刻放下手里的事去回。' },
+    { d:2, t:'s', q:'合作中我会把权责、分配说在前面，而不是事后扯皮。' },
+    { d:3, t:'s', q:'压力大的时候，我依然能保持说话做事的基本分寸。' },
+    { d:0, t:'s', q:'领导说“你看着办”，我能结合上下文判断他到底想要什么结果。' },
+    { d:1, t:'s', q:'别人用“你最好说话”“别这么计较”来施压时，我不会轻易让步。' },
+    { d:2, t:'s', q:'面对“先干着，后面再说回报”的承诺，我会要求落到具体。' },
+    { d:3, t:'s', q:'面对连续的不顺，我不太会把坏情绪迁怒到无关的人身上。' },
+    { d:0, t:'s', q:'初次见面，我很快能大致摸清对方喜欢聊什么、不爱碰什么。' },
+    { d:1, t:'s', q:'我能接受别人因为我的拒绝而不高兴，而不是马上讨好对方。' },
+    { d:2, t:'s', q:'我能识别出别人在利益上对我的试探或压价。' },
+    { d:3, t:'s', q:'情绪上来时，我能意识到自己在生气，而不是被情绪推着走。' },
+    { d:0, t:'s', q:'当群里突然安静或话题被转移，我能意识到刚才可能有人说了不合适的话。' },
+    { d:1, t:'s', q:'在相处中，我会主动表明自己的底线，而不是等别人踩了才爆发。' },
+    { d:2, t:'s', q:'达成约定时，我倾向于把关键条款写清楚，而不是只靠口头承诺。' },
+    { d:3, t:'s', q:'在重要场合，即使心里很慌，我也能让自己看起来比较稳。' },
+    // 37-40 情景（依次四维）
+    { d:0, t:'c', q:'开会讨论方案时，两位同事意见相左，其中一个突然不再说话，只是低头看资料。你会：', o:['继续按原议程推进，谁不说话就默认他没意见。','注意到他沉默了，但等他自己开口。','主动把话递给他，问一句“你觉得这个点怎么看”。','先点出双方的分歧，再邀请沉默的一方补充，帮两边把话说开。'] },
+    { d:1, t:'c', q:'熟人想跟你打听一件你不想聊的私事，还一直追问。你会：', o:['怕尴尬，含糊地透露了一部分。','笑着岔开话题，能拖就拖。','明确说“这个我不想聊”，不再解释。','直接告诉对方“这是我的私事，不方便说”，态度友好但坚定。'] },
+    { d:2, t:'c', q:'有人想低价买你出手的东西，还一直贬低“你这东西不值这个价”。你会：', o:['被说得没信心，同意了对方的压价。','坚持原价，但说不出理由，最后可能还是让步。','说明它的实际价值和理由，价格可以谈但不接受无理由压价。','先稳住情绪，摆出事实依据，给出合理区间，谈不拢就礼貌收场。'] },
+    { d:3, t:'c', q:'你正在气头上，一位朋友却发来消息让你帮忙处理一件小事。你会：', o:['把火撒到对方身上，语气很冲地回复。','硬撑着回了消息，但语气明显不耐烦。','先回一句“稍等，我缓一下”，等情绪平复再处理。','先让自己冷静几分钟，再心平气和地帮对方解决。'] }
+  ];
+
+  const LETTERS = ['A','B','C','D'];
+
+  let state = { answers: new Array(40).fill(null), finished:false };
+  let current = -1;
+  let advancing = false;
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STORE_KEY);
+      if(raw){
+        const saved = JSON.parse(raw);
+        if(Array.isArray(saved.answers) && saved.answers.length === 40){
+          state.answers = saved.answers.map(v => (v==null?null:v));
+          state.finished = !!saved.finished;
+        }
+      }
+    }catch(e){}
+  }
+  function saveState(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+  function clearState(){
+    try{ localStorage.removeItem(STORE_KEY); }catch(e){}
+  }
+
+  function firstUnanswered(){
+    for(let i=0;i<40;i++){ if(state.answers[i]==null) return i; }
+    return -1;
+  }
+
+  function show(id){
+    ['cover','quiz','result'].forEach(s => document.getElementById(s).classList.toggle('active', s===id));
+    window.scrollTo(0,0);
+  }
+
+  function renderQuestion(i){
+    current = i;
+    advancing = false;
+    const q = QUESTIONS[i];
+    const dim = DIMS[q.d];
+    document.getElementById('quizCount').textContent = (i+1) + ' / 40';
+    document.getElementById('quizDim').textContent = dim.name;
+    const answered = state.answers.filter(a => a!=null).length;
+    document.getElementById('barFill').style.width = (answered/40*100) + '%';
+    document.getElementById('qBadge').textContent = q.t==='c' ? '场景题 · '+dim.name : '量表题 · '+dim.name;
+    document.getElementById('qText').textContent = q.q;
+    document.getElementById('prevBtn').style.visibility = i>0 ? 'visible' : 'hidden';
+
+    const optsBox = document.getElementById('opts');
+    optsBox.innerHTML = '';
+    if(q.t==='s'){
+      LIKERT_LABELS.forEach((label, idx) => {
+        const b = document.createElement('button');
+        b.className = 'opt';
+        b.innerHTML = '<span class="key">'+(idx+1)+'</span><span>'+label+'</span>';
+        b.addEventListener('click', () => selectOption(i, idx+1));
+        if(state.answers[i] === idx+1) b.classList.add('selected','locked');
+        optsBox.appendChild(b);
+      });
+    } else {
+      q.o.forEach((txt, idx) => {
+        const b = document.createElement('button');
+        b.className = 'opt';
+        b.innerHTML = '<span class="key">'+LETTERS[idx]+'</span><span>'+txt+'</span>';
+        b.addEventListener('click', () => selectOption(i, idx));
+        if(state.answers[i] === idx) b.classList.add('selected','locked');
+        optsBox.appendChild(b);
+      });
+    }
+  }
+
+  function selectOption(i, val){
+    if(advancing || state.answers[i] != null) return;
+    advancing = true;
+    state.answers[i] = val;
+    saveState();
+    const opts = document.querySelectorAll('#opts .opt');
+    opts.forEach((b, idx) => {
+      b.classList.add('locked');
+      const isSel = QUESTIONS[i].t==='s' ? (idx+1===val) : (idx===val);
+      b.classList.toggle('selected', isSel);
+    });
+    setTimeout(() => {
+      if(i === 39){ finish(); }
+      else { renderQuestion(i+1); }
+    }, 340);
+  }
+
+  function compute(){
+    const sums = [[0,0],[0,0],[0,0],[0,0]]; // [scaleSum, scenarioSum]
+    QUESTIONS.forEach((q, i) => {
+      const v = state.answers[i];
+      if(v==null) return;
+      if(q.t==='s') sums[q.d][0] += v;
+      else sums[q.d][1] += SCENARIO_SCORES[v];
+    });
+    const results = [0,1,2,3].map(di => {
+      const scalePct = (sums[di][0] - 8) / 32 * 100;
+      const scenarioPct = sums[di][1] / 10 * 100;
+      const score = Math.round(scalePct * 0.7 + scenarioPct * 0.3);
+      return { di, name:DIMS[di].name, icon:DIMS[di].icon, color:DIMS[di].color, score, scalePct, scenarioPct };
+    });
+    const total = Math.round(results.reduce((a,b)=>a+b.score,0) / 4);
+    return { results, total };
+  }
+
+  function tierKey(score){ return score < 60 ? 'low' : score < 80 ? 'mid' : 'high'; }
+  function tierLabel(score){ return score < 60 ? '待提升' : score < 80 ? '还不错' : '很强'; }
+  function levelIndex(total){ return total < 60 ? 0 : total < 80 ? 1 : 2; }
+
+  function drawRadar(results){
+    const w = 300, h = 240, cx = 150, cy = 118, r = 86;
+    const angles = [-90, 0, 90, 180]; // 上 右 下 左
+    const pt = (a, rad) => {
+      const ang = a * Math.PI / 180;
+      return [cx + rad * Math.cos(ang), cy + rad * Math.sin(ang)];
+    };
+    let svg = '<svg viewBox="0 0 300 240" xmlns="http://www.w3.org/2000/svg">';
+    // 网格
+    [0.25,0.5,0.75,1].forEach(f => {
+      const pts = angles.map(a => pt(a, r*f));
+      svg += '<polygon points="'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'" fill="none" stroke="#E3F0E9" stroke-width="1"/>';
+    });
+    // 轴线
+    angles.forEach(a => {
+      const p = pt(a, r);
+      svg += '<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0].toFixed(1)+'" y2="'+p[1].toFixed(1)+'" stroke="#E3F0E9" stroke-width="1"/>';
+    });
+    // 数据多边形
+    const dataPts = results.map((res, idx) => pt(angles[idx], r * (res.score/100)));
+    svg += '<polygon points="'+dataPts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'" fill="rgba(47,155,120,0.18)" stroke="#2F9B78" stroke-width="2" stroke-linejoin="round"/>';
+    results.forEach((res, idx) => {
+      const p = pt(angles[idx], r * (res.score/100));
+      svg += '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.5" fill="#2F9B78"/>';
+    });
+    // 标签
+    const labelPos = angles.map(a => pt(a, r+26));
+    const labelAnchor = ['middle','start','middle','end'];
+    results.forEach((res, idx) => {
+      const p = labelPos[idx];
+      const score = res.score;
+      const nameLine = res.name;
+      svg += '<text x="'+p[0].toFixed(1)+'" y="'+(p[1]-2).toFixed(1)+'" text-anchor="'+labelAnchor[idx]+'" font-size="12" font-weight="700" fill="#173B2D">'+nameLine+'</text>';
+      svg += '<text x="'+p[0].toFixed(1)+'" y="'+(p[1]+12).toFixed(1)+'" text-anchor="'+labelAnchor[idx]+'" font-size="11" fill="#2F9B78" font-weight="800">'+score+'</text>';
+    });
+    svg += '</svg>';
+    return svg;
+  }
+
+  function finish(){
+    state.finished = true;
+    saveState();
+    renderResult();
+  }
+
+  function renderResult(){
+    const { results, total } = compute();
+    const lvl = LEVELS[levelIndex(total)];
+
+    document.getElementById('totalScore').innerHTML = total + '<small> 分</small>';
+    document.getElementById('levelName').textContent = lvl.name;
+    document.getElementById('levelMarker').style.left = total + '%';
+    document.getElementById('portraitDesc').textContent = lvl.desc;
+    document.getElementById('portraitShare').innerHTML = '<b>可发圈</b>“'+lvl.share+'”';
+
+    document.getElementById('radarWrap').innerHTML = drawRadar(results);
+
+    document.getElementById('dimBars').innerHTML = results.map(res =>
+      '<div class="dbar"><div class="dbar-top"><span class="dbar-name">'+res.icon+' '+res.name+'</span><span class="dbar-val">'+res.score+'<small>'+tierLabel(res.score)+'</small></span></div>'+
+      '<div class="dbar-track"><div class="dbar-fill" style="width:'+res.score+'%;background:'+res.color+'"></div></div></div>'
+    ).join('');
+
+    const byScore = results.slice().sort((a,b)=>b.score-a.score);
+    const top = byScore[0], low = byScore[3];
+    document.getElementById('judgeText').textContent = '你的「'+top.name+'」最有优势，「'+low.name+'」还有提升空间。把短板补上来，你在关系里会更稳、更自在。';
+
+    document.getElementById('days').innerHTML = DAYS.map((d,i) =>
+      '<div class="day"><span class="num">'+(i+1)+'</span><p>'+d+'</p></div>'
+    ).join('');
+
+    const lowest = byScore.slice().reverse().slice(0,3);
+    document.getElementById('makeups').innerHTML = lowest.map((res, idx) => {
+      const c = DIM_COPY[res.name];
+      return '<div class="makeup-card"><div class="makeup-head"><span class="makeup-rank">'+(idx+1)+'</span><span class="makeup-name">'+res.icon+' '+res.name+'</span></div>'+
+        '<div class="makeup-row"><b>短板：</b>'+c.makeup.weak+'</div>'+
+        '<div class="makeup-row"><b>练习：</b>'+c.makeup.tip+'</div></div>';
+    }).join('');
+
+    document.getElementById('breakdown').innerHTML = results.map(res => {
+      const c = DIM_COPY[res.name][tierKey(res.score)];
+      return '<div class="breakdown"><div class="bd-head"><span class="bd-name">'+res.icon+' '+res.name+'</span><span class="bd-score">'+res.score+'<small>'+tierLabel(res.score)+'</small></span></div>'+
+        '<p class="bd-text">'+c.j+'</p>'+
+        '<div class="bd-share"><b>可发圈</b>“'+c.s+'”</div></div>';
+    }).join('');
+
+    show('result');
+  }
+
+  function restart(){
+    clearState();
+    state = { answers: new Array(40).fill(null), finished:false };
+    show('cover');
+  }
+
+  // 初始化
+  document.getElementById('startBtn').addEventListener('click', () => {
+    const i = firstUnanswered();
+    if(state.finished){ renderResult(); return; }
+    renderQuestion(i < 0 ? 0 : i);
+    show('quiz');
+  });
+  document.getElementById('prevBtn').addEventListener('click', () => {
+    if(current > 0){ renderQuestion(current-1); }
+  });
+  document.getElementById('restartBtn').addEventListener('click', restart);
+
+  loadState();
+  // 预览截图辅助：仅当 URL 带 ?shot= 参数时生效，正常双击打开不受影响
+  const shotParam = new URLSearchParams(location.search).get('shot');
+  if(shotParam === 'q1'){ show('quiz'); renderQuestion(0); }
+  else if(shotParam === 'result'){ state.answers = new Array(40).fill(3); state.finished = true; renderResult(); }
+  else if(state.finished){ renderResult(); }
+})();
+</script>
+</body>
+</html>
